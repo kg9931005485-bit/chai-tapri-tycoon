@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3b1d0e" />
+  <title>Chai Tapri 3D</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div id="bubbles"></div>
+
+  <header id="hud">
+    <div class="pill money">₹ <span id="money">0</span></div>
+    <div class="pill clock">Din <span id="day">1</span> · <span id="clock">6:00</span></div>
+    <div class="pill stars">⭐ <span id="stars">5.0</span></div>
+  </header>
+
+  <section id="controls">
+    <div id="potStatus">
+      <span id="potLabel">Patila khaali hai</span>
+      <div class="bar"><div id="boilFill"></div></div>
+    </div>
+    <div class="row ings" id="ingRow"></div>
+    <div class="row actions">
+      <button id="btnBoil" class="act fire">🔥 Ubaalo</button>
+      <button id="btnPour" class="act pour">☕ Cup Bharo</button>
+      <button id="btnTrash" class="act trash">🗑️</button>
+      <button id="btnServe" class="act serve">🤝 Serve</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <div class="modal" id="startModal">
+    <div class="box">
+      <h1>☕ Chai Tapri 3D</h1>
+      <p class="how">
+        1. Grahak ka order dekho<br />
+        2. Patila mein <b>Paani, Doodh, Patti</b> (aur order ho to <b>Cheeni, Masala</b>) daalo<br />
+        3. <b>🔥 Ubaalo</b>, jalne se pehle <b>☕ Cup Bharo</b><br />
+        4. <b>🤝 Serve</b> karo ya grahak ke bubble pe tap karo
+      </p>
+      <button class="big" id="btnStart">Dukaan Kholo</button>
+    </div>
+  </div>
+
+  <div class="modal" id="dayModal" hidden>
+    <div class="box">
+      <h2 id="dayTitle">Din 1 khatam!</h2>
+      <div class="summary" id="daySummary"></div>
+      <h3>🛠️ Dukaan Upgrade</h3>
+      <div id="shop"></div>
+      <button class="big" id="btnNextDay">Agla Din ▶</button>
+    </div>
+  </div>
+
+  <script src="game3d.js"></script>
+</body>
+</html>

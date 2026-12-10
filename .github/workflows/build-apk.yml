@@ -11,6 +11,21 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: idle
+            src: .
+            files: index.html style.css game.js
+            appId: com.kishanstudio.chaitapri
+            appName: Chai Tapri Tycoon
+            apk: Chai-Tapri-Tycoon.apk
+          - name: sim3d
+            src: sim3d
+            files: index.html style.css game3d.js
+            appId: com.kishanstudio.chaitapri3d
+            appName: Chai Tapri 3D
+            apk: Chai-Tapri-3D.apk
     steps:
       - uses: actions/checkout@v4
 
@@ -24,34 +39,54 @@ jobs:
           java-version: 21
 
       - name: Install Capacitor
-        run: npm install
+        run: npm install --omit=dev
 
       - name: Copy game files
-        run: npm run web
+        run: |
+          rm -rf www && mkdir www
+          for f in ${{ matrix.files }}; do cp "${{ matrix.src }}/$f" www/; done
+          cat > capacitor.config.json <<EOF
+          { "appId": "${{ matrix.appId }}", "appName": "${{ matrix.appName }}", "webDir": "www" }
+          EOF
 
       - name: Create Android project
         run: |
           npx cap add android
           npx cap sync android
 
+      - name: Lock portrait (3D game)
+        if: matrix.name == 'sim3d'
+        run: sed -i 's|android:name=".MainActivity"|android:name=".MainActivity" android:screenOrientation="portrait"|' android/app/src/main/AndroidManifest.xml
+
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "../${{ matrix.apk }}"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: chai-tapri-tycoon-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ matrix.name }}
+          path: ${{ matrix.apk }}
 
-      - name: Publish APK to Releases (phone se seedha download)
+  release:
+    needs: apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: apks
+          merge-multiple: true
+
+      - name: Publish APKs to Releases (phone se seedha download)
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk Chai-Tapri-Tycoon.apk
+          ls -la apks
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest Chai-Tapri-Tycoon.apk \
-            --title "Chai Tapri Tycoon (latest)" \
-            --notes "Testing APK. Download karke install karo."
+          gh release create latest apks/*.apk \
+            --title "Chai Tapri (latest)" \
+            --notes "Testing APKs: Chai-Tapri-3D.apk (3D simulator) aur Chai-Tapri-Tycoon.apk (idle). Download karke install karo."
