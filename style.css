@@ -52,6 +52,7 @@ body {
   background: var(--gold); border-radius: 20px; font-weight: 700; font-size: 14px;
   animation: pulse 1s infinite;
 }
+.boost[hidden] { display: none; }
 @keyframes pulse { 50% { transform: scale(1.05); } }
 
 .progress { margin-top: 16px; }
